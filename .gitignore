@@ -1,3 +1,17 @@
+*.zip
+openpowerlifting-*/
+openipf-*/
+
+# LaTeX build artifacts
+report/*.aux
+report/*.log
+report/*.out
+report/*.toc
+report/*.synctex.gz
+
+# Jupyter
+.ipynb_checkpoints/
+
 # History files
 .Rhistory
 .Rapp.history
@@ -49,7 +63,7 @@ po/*~
 # RStudio Connect folder
 rsconnect/
 
-# compiled code 
+# compiled code
 src/*.o
 src/*.so
 src/*.dll
