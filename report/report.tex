@@ -1,0 +1,214 @@
+\documentclass[11pt]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{hyperref}
+
+\graphicspath{{../figures/}}
+
+\setlength{\emergencystretch}{4em}
+
+\title{STAT 35500 Project Report: Strength, Age and Equipment in Competitive Powerlifting}
+\author{Lukas Anell}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+% ---------------------------------------------------------------------------
+\section*{Summary}
+% TODO
+
+% ---------------------------------------------------------------------------
+\section*{Introduction}
+% TODO
+
+This project uses data from the OpenPowerlifting project,
+\url{https://www.openpowerlifting.org}. You may download a copy of the data at \url{https://gitlab.com/openpowerlifting/opl-data}.
+
+% TODO
+
+% ---------------------------------------------------------------------------
+\section{The Data}\label{sec:data}
+% TODO
+
+\subsection*{Sample versus population}
+% TODO
+
+% ---------------------------------------------------------------------------
+\section{Exploring the Variables}\label{sec:explore}
+% TODO
+
+\subsection*{Total lifted (\texttt{TotalKg})}
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.8\textwidth]{p1_totalkg.png}
+	\caption{Histogram and boxplot of the total lifted, $n = 5{,}000$.}
+\end{figure}
+% TODO
+
+\subsection*{Bodyweight (\texttt{BodyweightKg})}
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.8\textwidth]{p1_bodyweight.png}
+	\caption{Histogram of bodyweight, and total lifted against bodyweight, $n = 5{,}000$.}
+\end{figure}
+% TODO
+
+\subsection*{Age (\texttt{Age} and \texttt{AgeBand})}
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.8\textwidth]{p1_age.png}
+	\caption{Histogram of age, and number of lifters in each age band, $n = 5{,}000$.}
+\end{figure}
+% TODO
+
+\subsection*{Sex (\texttt{Sex})}
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.8\textwidth]{p1_sex.png}
+	\caption{Number of lifters of each sex, and total lifted by sex, $n = 5{,}000$.}
+\end{figure}
+% TODO
+
+\subsection*{Equipment (\texttt{Equipment})}
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.8\textwidth]{p1_equipment.png}
+	\caption{Number of lifters in each equipment class, and Dots by equipment class, $n = 5{,}000$.}
+\end{figure}
+% TODO
+
+\subsection*{Dots (\texttt{Dots})}
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.8\textwidth]{p1_dots.png}
+	\caption{Histogram of Dots, and Dots by age band, $n = 5{,}000$.}
+\end{figure}
+% TODO
+
+\subsection*{Squat share (\texttt{SquatShare})}
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.8\textwidth]{p1_squatshare.png}
+	\caption{Histogram of the squat's share of the total, and the share by equipment class, $n = 5{,}000$.}
+\end{figure}
+% TODO
+
+\subsection*{Bench share (\texttt{BenchShare})}
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.8\textwidth]{p1_benchshare.png}
+	\caption{Histogram of the bench's share of the total, and the share by equipment class, $n = 5{,}000$.}
+\end{figure}
+% TODO
+
+% ---------------------------------------------------------------------------
+\section{Research Question 1: Strength Across Age Bands}\label{sec:q1}
+
+\subsection*{The Question}
+% TODO
+
+\subsection*{Method and Why It Fits}
+% TODO
+
+\subsection*{Checking the Assumptions}
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.5\textwidth]{q1_qq.png}
+	\caption{Normal Q-Q plot of the ANOVA residuals.}
+\end{figure}
+% TODO
+
+\subsection*{Results}
+% TODO
+
+\subsection*{Interpretation}
+% TODO
+
+\subsection*{Post-hoc Analysis}
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.7\textwidth]{q1_tukey.png}
+	\caption{Tukey HSD: 95\% family-wise confidence intervals for all pairwise differences in mean Dots.}
+\end{figure}
+% TODO
+
+% ---------------------------------------------------------------------------
+\section{Research Question 2: Predicting Total Lifted}\label{sec:q2}
+
+\subsection*{The Question}
+% TODO
+
+\subsection*{Method and Why It Fits}
+% TODO
+
+\subsection*{Checking the Assumptions}
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.7\textwidth]{q2_diag_raw.png}
+	\caption{Diagnostic plots for the multiple regression of total on bodyweight, age, sex and equipment.}
+\end{figure}
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.7\textwidth]{q2_diag_log.png}
+	\caption{Diagnostic plots for the log-log model.}
+\end{figure}
+% TODO
+
+\subsection*{Results}
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.5\textwidth]{q2_slr.png}
+	\caption{Simple linear regression of total on bodyweight.}
+\end{figure}
+% TODO
+
+\subsection*{Interpretation}
+% TOOD
+
+\subsection*{Post-hoc Analysis}
+% TODO
+
+% ---------------------------------------------------------------------------
+\section{Research Question 3: Identifying Supportive Equipment}\label{sec:q3}
+
+\subsection*{The Question}
+% TODO
+
+\subsection*{Method and Why It Fits}
+% TODO
+
+\subsection*{Checking the Assumptions}
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.95\textwidth]{q3_emplogit.png}
+	\caption{Empirical logit of being a Single-ply lifter against three predictors, in ten equal-count bins.}
+\end{figure}
+% TODO
+
+\subsection*{Results}
+% TODO
+
+\subsection*{Interpretation}
+% TODO
+
+\subsection*{Post-hoc Analysis}
+% TODO
+
+% ---------------------------------------------------------------------------
+\section{Limitations}\label{sec:limits}
+% TODO
+
+% ---------------------------------------------------------------------------
+\section{Conclusion}
+% TODO
+
+\end{document}
