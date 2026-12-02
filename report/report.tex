@@ -114,10 +114,22 @@ This project uses data from the OpenPowerlifting project,
 \section{Research Question 1: Strength Across Age Bands}\label{sec:q1}
 
 \subsection*{The Question}
-% TODO
+Does a person's strength relative to their bodyweight change with age, and at what age is it highest?
+Powerlifting organizations give age-class records, which makes the assumption that strength will follow a set arc over one's lifetime.
+I wanted to see whether the data shows that arc, and where it peaks.
+
+In my analysis, I use Dots as the measure of strength.
+Dots is a published formula that turns a lifter's total mass lifted, their bodyweight, and sex into a single score.
+It can be computed directly from measured values in the data.
+As a result of Dots already accounting for bodyweight, the differences between age bands become mostly about age, rather than bodyweight.
 
 \subsection*{Method and Why It Fits}
-% TODO
+I use a one-way ANOVA of Dots on age band, over seven age bands (15--19, 20--24, 25--29, 30--39, 40--49, 50--59, and 60--79).
+After that, I used Tukey's HSD to see which bands differ.
+
+This method fits because Dots is continuous, age band is a single categorical factor, and because the question is whether any group mean differs from the others.
+If I compared the seven bands with 21 separate $t$-tests, the chance of a false positive would be much higher.
+So using Tukey's HSD would adjust for all 21 comparisons at the same time.
 
 \subsection*{Checking the Assumptions}
 \begin{figure}[H]
@@ -125,13 +137,49 @@ This project uses data from the OpenPowerlifting project,
 	\includegraphics[width=0.5\textwidth]{q1_qq.png}
 	\caption{Normal Q-Q plot of the ANOVA residuals.}
 \end{figure}
-% TODO
+\textbf{Independence.}
+Each lifter appears once in the data, so the observations are independent.
+This is only because of how the data was prepared, so I can't test it.
+
+\textbf{Equal variances.}
+Bartlett's test rejects equal variances because $K^2 = 38.35$, $\text{df} = 6$, and $p < 0.001$.
+The largest group variance is 1.73 times the smallest, so I adjusted for this by doing Welch's test, which wouldn't assume equal variances.
+
+\textbf{Normality.}
+The Shapiro--Wilk test rejects normality of the residuals with $W = 0.9985$, $p < 0.001$, but $W$ is extremely close to 1, and $5{,}000$ observations means the test would even flag tiny differences.
+The Q-Q plot above is close to a straight line, but has a slightly heavy upper tail.
+In my analysis, I treat normality as ascceptable.
 
 \subsection*{Results}
-% TODO
+\begin{table}[H]
+	\centering
+	\begin{tabular}{lrrr}
+		\toprule
+		Age band & $n$   & Mean Dots & SD    \\
+		\midrule
+		15--19   & 1,035 & 314.49    & 64.37 \\
+		20--24   & 1,341 & 366.12    & 67.62 \\
+		25--29   & 922   & 362.49    & 69.44 \\
+		30--39   & 1,025 & 361.80    & 74.50 \\
+		40--49   & 407   & 340.36    & 76.95 \\
+		50--59   & 172   & 315.21    & 71.77 \\
+		60--79   & 98    & 270.75    & 58.54 \\
+		\bottomrule
+	\end{tabular}
+	\caption{Mean Dots by age band (\texttt{notebooks/analysis.ipynb}).}
+\end{table}
+
+The classical ANOVA gives $F(6, 4993) = 95.95$, $p < 0.001$.
+Welch's test, which does allow unequal variances, gives $F(6, 811.09) = 109.61$, $p < 0.001$.
+Both tests reject equal means by a wide margin, so the unequal variances don't change the conclusion in any way.
 
 \subsection*{Interpretation}
-% TODO
+Mean Dots varies between age bands, and the pattern is an arc.
+Lifters between the ages of 15 and 19 average 314.49, 20--24 averages 366.12, and the 60--79 age band averages 270.75.
+Based on the data, strength relative to bodyweight increase by about 52 Dots over the teens to the early twenties, maintains a high value through the thirties, but then decreases by about 95 Dots in the oldest age range.
+
+This data doesn't follow up with the same lifters as they age, and is rather a comparison of different lifters at different ages.
+Because of that, the arc could reflect who chooses to keep competing at each age.
 
 \subsection*{Post-hoc Analysis}
 \begin{figure}[H]
@@ -139,7 +187,18 @@ This project uses data from the OpenPowerlifting project,
 	\includegraphics[width=0.7\textwidth]{q1_tukey.png}
 	\caption{Tukey HSD: 95\% family-wise confidence intervals for all pairwise differences in mean Dots.}
 \end{figure}
-% TODO
+Tukey's HSD shows that the arc is a plateau.
+The 20--24, 25--29, 30--39 bands aren't significantly different from each other (adjusted $p = 0.887$, $0.746$, and $1.000$).
+The other bands differ significantly from the bands inside the group.
+The 15--19 and 50--59 bands aren't distinguishable, with a difference of $0.72$ and $p = 1.000$, so a teenage lifter and a lifter in their fifties have about the same score.
+The largest gap is between the 60--79 and 20--24 bands, at $-95.37$ Dots, with a 95\% interval of $[-116.83, -73.90]$.
+
+I also repeated the ANOVA test using relative strength (total lifted divided by bodyweight) in place of Dots.
+It also found that there was a clear age effect $F(6, 4993) = 52.63$, $p < 0.001$), so the result doesn't depend on the Dots formula.
+However, the shape isn't exactly the same.
+Relative strength peaks at 20--24 (6.12) and then has a steady decline (5.89 at 25--29, 5.67 at 30--39), and doesn't have a flat plateau.
+Dots adjusts for sex, while relative strength doesn't, which could be an explanation for the difference.
+I didn't test that theory, so the plateau description can be explained by Dots.
 
 % ---------------------------------------------------------------------------
 \section{Research Question 2: Predicting Total Lifted}\label{sec:q2}
