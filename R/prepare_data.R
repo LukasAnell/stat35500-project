@@ -4,6 +4,8 @@
 # The notebook will only read data/opl_sample_5000.csv
 #
 # PACKAGES: none
+# OUT_DIR: folder the four output files are written to (default: the working directory)
+# BULK_ZIP: path to an already-downloaded zip, to skip the ~172 MB download
 
 OUT_DIR <- "."
 BULK_ZIP <- NA
@@ -32,7 +34,10 @@ col_classes <- ifelse(header %in% keep, NA, "NULL")
 
 raw <- read.csv(bulk_csv, colClasses = col_classes, check.names = FALSE)
 
-# Trim data a bit
+# EVENT == "SBD" (full power) so TotalKg is just squat + bench + deadlift
+# Filter to only M and F and 4 most populated classes lifters are in
+# Failed or missing lifts are 0, negative or NA, so filter those out
+# And only include ages 15-79 to trim sparse trails
 d <- raw[raw$Event == "SBD" &
     raw$Sex %in% c("M", "F") &
     raw$Equipment %in% c("Raw", "Wraps", "Single-ply", "Multi-ply") &
@@ -75,6 +80,7 @@ pop_counts <- rbind(
 )
 
 # Seeded random sample
+# Sample of lifters from data is fixed
 set.seed(SEED)
 samp <- pop[sample(nrow(pop), N_SAMPLE), ]
 samp <- samp[, setdiff(names(samp), "Name")]
