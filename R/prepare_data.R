@@ -1,4 +1,9 @@
-# SHOULD NOT BE RERUN, IS ONLY HERE FOR DOCUMENTATION PURPOSES
+# builds the sample used by the analysis notebook
+# DO NOT RE-RUN
+# Running again would get a different sample from OpenPowerlifting, which would change every number.
+# The notebook will only read data/opl_sample_5000.csv
+#
+# PACKAGES: none
 
 OUT_DIR <- "."
 BULK_ZIP <- NA
