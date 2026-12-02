@@ -1,0 +1,5 @@
+snapshot: openpowerlifting-2026-11-28
+population_n: 456030
+sample_n: 5000
+seed: 355
+prepared: 2026-11-30

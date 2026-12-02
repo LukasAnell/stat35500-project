@@ -11,6 +11,7 @@ report/*.synctex.gz
 
 # Jupyter
 .ipynb_checkpoints/
+.virtual_documents/
 
 # History files
 .Rhistory

@@ -70,7 +70,7 @@ pop_counts <- rbind(
 # Seeded random sample
 set.seed(SEED)
 samp <- pop[sample(nrow(pop), N_SAMPLE), ]
-samp <- samp[, setdiff(names(samp), "Name")]e
+samp <- samp[, setdiff(names(samp), "Name")]
 message("Sample drawn: ", nrow(samp), " lifters (seed ", SEED, ")")
 
 # Write outputs
