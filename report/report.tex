@@ -344,10 +344,22 @@ The prediction interval assumes that there's a constant spread, which isn't pres
 \section{Research Question 3: Identifying Supportive Equipment}\label{sec:q3}
 
 \subsection*{The Question}
-% TODO
+Does a lifter's lift profile give us information to determine if they competed in supportive gear?
+A squat suit or bench shirt can be used to store elastic energy and help with those lifts, while deadlifts benefits least from any type of gear.
+If that is true, we should be able to get information about the equipment class with the proportions of a lifter's total.
+By lift profile, I mean the share of the total that comes from the squat and from the bench press.
+
+I compare Raw lifters with Single-ply lifters, as they both have enough lifters to draw a clear contrast.
+This leaves $4{,}269$ lifters in total, with $3{,}476$ Raw and $793$ Single-ply ($18.58\%$).
+The Multi-ply group only has 90 lifters in the sample, and Wraps added little to the total in Question 2.
 
 \subsection*{Method and Why It Fits}
-% TODO
+I use logistic regression, predicting whether a lifter used Single-ply equipment from the squat share, the bench share, bodyweight, sex, and age.
+A lifter classifies as Single-ply when the predicted probability is above a certain cutoff, and I evaluate this with confusion matrices at several cutoffs.
+
+Logistic regression fits because the response has two outcomes.
+A linear regression would be unsuitable here because it can predict values outside the 0 to 1 range and its variance can't be constant for the two possible outcomes.
+Logistic regression models the log-odds of the outcome, and its coefficients can be read as odds ratios.
 
 \subsection*{Checking the Assumptions}
 \begin{figure}[H]
@@ -355,16 +367,102 @@ The prediction interval assumes that there's a constant spread, which isn't pres
 	\includegraphics[width=0.95\textwidth]{q3_emplogit.png}
 	\caption{Empirical logit of being a Single-ply lifter against three predictors, in ten equal-count bins.}
 \end{figure}
-% TODO
+\textbf{Independence.}
+Each lifter appears once in the data, so the observations are independent.
+
+\textbf{Enough events.}
+There are $793$ Single-ply lifters for five predictors, which is a reasonable amount.
+
+\textbf{Multicollinearity.}
+The squat share and bench share are shares of the same total, so they are related by construction.
+Their correlation is $-0.38$, which is moderate.
+The standard errors of both coefficients are relatively small when compared to the estimates, so it shouldn't cause issues.
+
+\textbf{Linearity in the logit.}
+The figure above shows the empirical logit in ten bins with equal numbers of lifters per bin.
+The bench share is close to a straight line.
+The squat share is curved, being flat from about $0.33$ to $0.36$, then rising steeply after about $0.37$.
+Bodyweight is too noisy to make conclusions from, and these plots don't adjust for the other predictors.
+This means that the linearity assumption holds roughly for the bench share and for the squat share, which I treat as a limitation here.
 
 \subsection*{Results}
-% TODO
+The model has a residual deviance of $3538.2$ on $4263$ degrees of freedom, compared with a null deviance of $4098.4$ on $4268$ (AIC $3550.2$).
+All of the predictors are significant, except for age.
+
+\begin{table}[H]
+	\centering
+	\begin{tabular}{lrrr}
+		\toprule
+		Term            & Estimate   & SE     & $p$       \\
+		\midrule
+		Intercept       & $-18.0919$ & 0.9109 & $< 0.001$ \\
+		Squat share     & 35.5395    & 1.9251 & $< 0.001$ \\
+		Bench share     & 25.9136    & 1.6446 & $< 0.001$ \\
+		Bodyweight (kg) & $-0.0303$  & 0.0027 & $< 0.001$ \\
+		Male            & 0.4246     & 0.1185 & $< 0.001$ \\
+		Age (years)     & $-0.0046$  & 0.0045 & 0.307     \\
+		\bottomrule
+	\end{tabular}
+	\caption{Logistic regression for Single-ply versus Raw, on the log-odds scale (\texttt{notebooks/analysis.ipynb}).}
+\end{table}
+
+The share coefficients are hard to read directly, because just a one-unit change would mean going from none to all of the total.
+Instead, I report the effect of a one percentage point change.
+Each extra percentage point of the total from the squat multiplies the odds of being a Single-ply lifter by $1.427$ (95\% interval $[1.374, 1.482]$).
+For the bench share, the factor is $1.296$, with an interval of $[1.255, 1.338]$.
 
 \subsection*{Interpretation}
-% TODO
+Lifters who get a larger share of their total from the squat and bench are more likely to be Single-ply lifters.
+This is aligned with the idea that suits and shirts help with those lifts, so equipped lifters' total would be made up more from them.
+Age doesn't appear to predict the equipment used ($p = 0.307$), so it isn't included in the model.
+Heavier lifters are less likely to be Single-ply once the other variables are fixed, and men are more likely in general.
+
+However, the next section will show how little this helps in practice.
+In the following, odds ratios will describe odds, not probabilities.
+This mean an odds ratio of $1.43$ means the odds rise by $43\%$.
 
 \subsection*{Post-hoc Analysis}
-% TODO
+A lifter is classified as Single-ply when the predicted probability is at least a cutoff.
+At the default cutoff of $0.5$, the model predicts $83.4\%$ of lifters correctly.
+However, always guessing Raw gets $81.4\%$ correct, so the model doesn't gain much.
+
+\begin{table}[H]
+	\centering
+	\begin{tabular}{lrrr}
+		\toprule
+		Cutoff                & Accuracy & Sensitivity & Specificity \\
+		\midrule
+		0.5                   & 0.834    & 0.174       & 0.985       \\
+		0.3                   & 0.814    & 0.473       & 0.892       \\
+		0.1858 (Single-ply share) & 0.695 & 0.706      & 0.692       \\
+		Always guess Raw      & 0.814    & 0.000       & 1.000       \\
+		\bottomrule
+	\end{tabular}
+	\caption{Classification of Single-ply versus Raw at several cutoffs. Sensitivity is the share of Single-ply lifters caught, specificity the share of Raw lifters correctly identified (\texttt{notebooks/analysis.ipynb}).}
+\end{table}
+
+\begin{table}[H]
+	\centering
+	\begin{tabular}{lrr}
+		\toprule
+		& Actual Raw & Actual Single-ply \\
+		\midrule
+		Predicted Raw        & 3,422 & 655 \\
+		Predicted Single-ply & 54    & 138 \\
+		\bottomrule
+	\end{tabular}
+	\caption{Confusion matrix at a cutoff of $0.5$ (\texttt{notebooks/analysis.ipynb}).}
+\end{table}
+
+At the default cutoff, the model only catches $138$ out of the $793$ Single-ply lifters, or $17.4\%$.
+Only $18.6\%$ of the lifters are Single-ply, so it's easy for a model to have a high accuracy by almost never predicting that class.
+Because of this, accuracy is a misleading way to measure the performance of the model.
+Lowering the cutoff would also trade one error for the other.
+At $0.3$, the model catches $47.3\%$ of Single-ply lifters and correctly identifies $89.2\%$ of Raw lifters.
+At the Single-ply share ($0.1858$) both rates are about $70\%$, but the accuracy is below the always-Raw rule at $69.5\%$.
+
+This shows that squat and bench shares are clearly related to equipment, but their coefficients are highly significant.
+However, statistical significance doesn't always transalte into practicality, so they aren't enough to identify Single-ply lifters reliably.
 
 % ---------------------------------------------------------------------------
 \section{Limitations}\label{sec:limits}
