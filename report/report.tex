@@ -30,7 +30,7 @@
 I analyze competition results from the OpenPowerlifting database, using a random sample of $5{,}000$ lifters from an analysis population of $456{,}030$, with one result per lifter.
 I answer three questions with three different methods.
 
-\textbf{Age and Strength (ANOVA).}
+\textbf{Age and strength (ANOVA).}
 Strength relative to bodyweight, when measured with the Dots score, differs across age bands ($F(6, 4993) = 95.95$, $p < 0.001$).
 It's highest in the 20--24 band (mean $366.12$) and is not significantly different in the 25--29 and 30--39 bands, forming a plateau.
 It is lowest in the 60--79 band ($270.75$), which is about $95$ Dots below the 20--24 band.
@@ -43,8 +43,8 @@ In a log-log model, the scaling exponent for bodyweight is $0.613$ (95\% interva
 
 \textbf{Identifying equipment (logistic regression).}
 The squat and bench shares of the total are significant predictors of whether a lifter used Single-ply or no suit.
-However, the model is only slightly better than if you were to always guess Raw.
-At the default cutoff it's correct for $83.4\%$ of lifters, compared to $81.4\%$ for the always-Raw rule, and only successfully finds $17.4\%$ of Single-ply lifters.
+However, the model is only slightly better than always guessing Raw.
+At the default cutoff it's correct for $83.4\%$ of lifters, compared to $81.4\%$ for the always-Raw rule, and it finds only $17.4\%$ of Single-ply lifters.
 
 % ---------------------------------------------------------------------------
 \section*{Introduction}
@@ -53,7 +53,7 @@ A lifter's total is calculated by taking the sum of their best successful attemp
 Lifters compete in classes by sex, age, bodyweight, and equipment, where equipment can range from none (Raw) to multi-layer supportive suits.
 
 The data comes from the OpenPowerlifting project, a public database of competition results.
-Each row of the source file is one lifter's result at one met.
+Each row of the source file is one lifter's result at one meet.
 This report explores the data and then answers three research questions about age, bodyweight, sex, and equipment.
 
 This project uses data from the OpenPowerlifting project,
@@ -597,9 +597,9 @@ However, statistical significance doesn't always translate into practical useful
 % ---------------------------------------------------------------------------
 \section{Limitations}\label{sec:limits}
 \textbf{Identifying lifters by name.}
-I used the same column to find results from the same lifter, which assumts that a name identifies one lifter.
-I didn't check how reliable it is.
-Two different lifters with the sanme name would be treated as one lifter, and one lifter listed under two different spellings would be treated as two people.
+I used the name column to find results from the same lifter, which assumes that a name identifies one lifter.
+I didn't check how reliable that is.
+Two different lifters with the same name would be treated as one lifter, and one lifter listed under two different spellings would be treated as two people.
 
 \textbf{Choosing one result per lifter.}
 I kept each lifter's most recent meet data.
@@ -630,10 +630,10 @@ I only compared Raw and Single-ply lifters, so the results can't be applied to W
 
 % ---------------------------------------------------------------------------
 \section{Conclusion}
-Strength relative to bodyweight increases throughout the teens, then stays high in the early twenties through the thirties, and declines afterwards.
+Strength relative to bodyweight rises from the teens to the early twenties, stays high through the thirties, and declines afterwards.
 Total lifted depends strongly on bodyweight and sex, and supportive suits also add to the total, but knee wraps do not.
 Total grows more slowly with bodyweight than what would be predicted by a simple geometric scaling.
-Lift proportions carry some information about equipment, but it isn't strong enough to reliably identify equipped lifters solely using that data.
-In this case, the result was statistically significant, but it wasn't applicable practically, which is one of the most important lessons I've taken away from this project.
+Lift proportions carry some information about equipment, but not enough to reliably identify equipped lifters.
+In this case, the result was statistically significant but not practically useful, which is one of the most important lessons I've taken away from this project.
 
 \end{document}
