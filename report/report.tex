@@ -15,6 +15,9 @@
 
 \setlength{\emergencystretch}{4em}
 
+% Left-align captions so a long \texttt{...} path at the end cannot leave the previous line stretched
+\captionsetup{justification=raggedright}
+
 \title{STAT 35500 Project Report: Strength, Age and Equipment in Competitive Powerlifting}
 \author{Lukas Anell}
 \date{December 2026}
@@ -291,7 +294,7 @@ The reference levels are female and Raw.
 \end{table}
 
 \textbf{Interaction.}
-Adding a bodyweight by sex interaction improves the fit significantly ($F(1, 4992) = 148.07$, $p < 0.001$).
+A bodyweight by sex interaction improves the fit significantly ($F(1,\allowbreak 4992) = 148.07$, $p < 0.001$).
 The slope of the total on bodyweight is $1.791$ kg per kg for women, and $3.788$ kg per kg for men ($1.791 + 1.997$), holding age and equipment fixed.
 
 \textbf{Log-log model.}
