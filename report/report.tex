@@ -40,14 +40,78 @@ This project uses data from the OpenPowerlifting project,
 
 % ---------------------------------------------------------------------------
 \section{The Data}\label{sec:data}
-% TODO
+The data comes from the OpenPowerlifting project, a public database of powerlifting competition results.
+The data is released under a public-domain (CC0) license.
+I used the snapshot \texttt{openpowerlifting-2026-11-28}, which has $4{,}079{,}444$ rows and 42 columns.
+Results go back to 1964.
+
+In the source file, one row is one lifter's result at one meet.
+It also holds each individual attempt for the squat, bench press, and deadlift.
+A powerlifting meet has three lifts, and a lifter's total is the sum of their best successful attempts at each.
+
+I chose to keep the lifters who competed in full-power meets (all three lifts), are listed as male or female, and used one of four equipment classes: Raw, Wraps, Single-ply, or Multi-ply.
+I required entries to have a positive total, bodyweight, and best squat, bench, and deadlift, because failed or missing lifts are stored as zero, negative, or missing.
+I also only included people aged between 15 and 79, to remove sparse tails.
+
+A lifter who competes often appears many times in the file.
+After applying the filters, a lifter appears an average of 3.4 times, with one lifter appearing 148 times.
+Results from the same lifter aren't independent, which every method I use assumes.
+Because of this, I only kept the most recent result from each lifter, and I didn't choose each lifter's best total, beacuse that would favor high totals.
+This left me with an analysis population of $456{,}030$ lifters.
+
+The analysis uses a random sample of $5{,}000$ of these lifters, drawn with the seed 355.
+The source file is republished every day, so downloading it again would result in different data and different numbers.
+To keep the reuslts reproducible, I drew the sample once, saved it, and the following analysis only reads from that file.
+I also saved summary figures for the full population so I can compare the sample to it.
 
 \subsection*{Sample versus population}
-% TODO
+Table~\ref{tab:samplepop} compares the sample with the population of $456{,}030$ lifters.
+The sample means are close to the population means.
+The largest difference is for age, where the sample mean is $0.9\%$ below the population mean.
+
+\begin{table}[H]
+	\centering
+	\begin{tabular}{lrrrrr}
+		\toprule
+		Variable        & Pop. mean & Sample mean & Pop. SD & Sample SD & Mean diff. (\%) \\
+		\midrule
+		Total (kg)      & 475.87    & 476.64      & 160.19  & 159.58    & $0.16$          \\
+		Bodyweight (kg) & 83.81     & 83.84       & 21.18   & 20.62     & $0.04$          \\
+		Age (years)     & 28.06     & 27.81       & 10.94   & 10.68     & $-0.90$         \\
+		Dots            & 348.32    & 348.16      & 73.22   & 73.41     & $-0.05$         \\
+		\bottomrule
+	\end{tabular}
+	\caption{Sample and population means and standard deviations (\texttt{notebooks/analysis.ipynb}, \texttt{data/population\_summary.csv}).}
+	\label{tab:samplepop}
+\end{table}
+
+The group proportions also match.
+The share of each equipment class and of each sex falls within about $0.3$ percentage points of the population.
+
+\begin{table}[H]
+	\centering
+	\begin{tabular}{llrr}
+		\toprule
+		Variable  & Level      & Population (\%) & Sample (\%) \\
+		\midrule
+		Equipment & Raw        & 69.7            & 69.5        \\
+		          & Wraps      & 12.7            & 12.8        \\
+		          & Single-ply & 15.8            & 15.9        \\
+		          & Multi-ply  & 1.9             & 1.8         \\
+		Sex       & Female     & 30.0            & 29.7        \\
+		          & Male       & 70.0            & 70.3        \\
+		\bottomrule
+	\end{tabular}
+	\caption{Group proportions in the population and in the sample (\texttt{notebooks/analysis.ipynb}, \texttt{data/population\_counts.csv}).}
+\end{table}
+
+The sample is representative of the analysis population.
+Conclusions drawn from it are apply to the population of one-result-per-lifter, rather than all powerlifters or all results.
 
 % ---------------------------------------------------------------------------
 \section{Exploring the Variables}\label{sec:explore}
-% TODO
+I explored eight variables: the total lifted, bodyweight, age, sex, equipment class, the Dots score, and two metrics I derived from the lifts, the squat share and the bench share of the total.
+All figures use the $5{,}000$ sampled lifters.
 
 \subsection*{Total lifted (\texttt{TotalKg})}
 \begin{figure}[H]
@@ -55,7 +119,11 @@ This project uses data from the OpenPowerlifting project,
 	\includegraphics[width=0.8\textwidth]{p1_totalkg.png}
 	\caption{Histogram and boxplot of the total lifted, $n = 5{,}000$.}
 \end{figure}
-% TODO
+The total is the sum of a lifter's best squat, bench press, and deadlift, in kilograms.
+The mean is $476.64$ kg (SD $159.58$) and the median is $480$ kg, with values ranging from $90$ to $1{,}102.5$ kg.
+The histogram is broad, and doesn't resemble a single bell.
+It has bumps near $300$ kg and near $500$ to $600$ kg, which probably reflects the mix of women and men because their totals differ a lot (see the sex variable below).
+The boxplot shows a few high outliers above about $960$ kg.
 
 \subsection*{Bodyweight (\texttt{BodyweightKg})}
 \begin{figure}[H]
@@ -63,7 +131,12 @@ This project uses data from the OpenPowerlifting project,
 	\includegraphics[width=0.8\textwidth]{p1_bodyweight.png}
 	\caption{Histogram of bodyweight, and total lifted against bodyweight, $n = 5{,}000$.}
 \end{figure}
-% TODO
+Bodyweight is the weight at weigh-in, measured in kilograms.
+The mean is $83.84$ kg (SD $20.62$), the median is $81.7$ kg, and the range is $37.9$ to $192.7$ kg.
+The distribution is right-skewed.
+The histogram is spiky, and the scatterplot shows some vertical bands.
+The most likely reason for that is that lifters compete in weight classes and cluster just under the class limits, so bodyweight isn't going to be perfectly uniform.
+Total appears to rise with bodyweight (correlation $0.634$), and the scatter widens as bodyweight grows.
 
 \subsection*{Age (\texttt{Age} and \texttt{AgeBand})}
 \begin{figure}[H]
@@ -71,7 +144,13 @@ This project uses data from the OpenPowerlifting project,
 	\includegraphics[width=0.8\textwidth]{p1_age.png}
 	\caption{Histogram of age, and number of lifters in each age band, $n = 5{,}000$.}
 \end{figure}
-% TODO
+The mean age is $27.81$ years (SD $10.68$), the median is $25$, and the range is $15$ to $78.5$.
+The distribution is strongly skewed to the right, as most lifters are in their late teens and twenties, but has a long tail of older lifters.
+
+For Question 1 I group ages into seven bands (15--19, 20--24, 25--29, 30--39, 40--49, 50--59, and 60--79).
+The bands are narrower for younger lifters and wider for older ones, as there are less people competing.
+They contain $1{,}035$, $1{,}341$, $922$, $1{,}025$, $407$, $172$, and $98$ lifters respectively.
+The older bands are smaller, which matters for the comparisons in Question 1.
 
 \subsection*{Sex (\texttt{Sex})}
 \begin{figure}[H]
@@ -79,7 +158,11 @@ This project uses data from the OpenPowerlifting project,
 	\includegraphics[width=0.8\textwidth]{p1_sex.png}
 	\caption{Number of lifters of each sex, and total lifted by sex, $n = 5{,}000$.}
 \end{figure}
-% TODO
+The sample has $1{,}486$ women ($29.7\%$) and $3{,}514$ men ($70.3\%$).
+Men lift much more than women, with their mean total being $548.7$ kg compared to $306.2$ kg for women (medians $545$ and $300$ kg).
+The boxplot also shows more spread for men.
+The interquartile range is $165$ kg for men and about $98$ kg for women.
+This is the largest single difference in the data, and it will come up in Question 2.
 
 \subsection*{Equipment (\texttt{Equipment})}
 \begin{figure}[H]
@@ -87,7 +170,14 @@ This project uses data from the OpenPowerlifting project,
 	\includegraphics[width=0.8\textwidth]{p1_equipment.png}
 	\caption{Number of lifters in each equipment class, and Dots by equipment class, $n = 5{,}000$.}
 \end{figure}
-% TODO
+Equipment is the glass of supportive gear used by a lifter.
+Raw lifters use no supportive suit.
+Wraps lifters use knee wraps.
+Single-ply and Multi-ply lifters wear a suit with one or several layers of fabric.
+
+The sample has $3{,}476$ Raw lifters ($69.5\%$), $641$ Wraps ($12.8\%$), $793$ Single-ply ($15.9\%$), and $90$ Multi-ply ($1.8\%$).
+Multi-ply is a very small group, so estimates for it are less certain.
+The Dots score tends to increase across the four classes, from Raw to Multi-ply.
 
 \subsection*{Dots (\texttt{Dots})}
 \begin{figure}[H]
@@ -95,7 +185,11 @@ This project uses data from the OpenPowerlifting project,
 	\includegraphics[width=0.8\textwidth]{p1_dots.png}
 	\caption{Histogram of Dots, and Dots by age band, $n = 5{,}000$.}
 \end{figure}
-% TODO
+Dots is a published score that combines a lifter's total, bodyweight, and sex into one number, and is used to compare lifters of different sizes.
+It's a fixed formula applied to measured values, not the prediction of a model.
+The mean is $348.16$ (SD $73.41$), the median is $347.1$, and the range is $99.93$ to $696.41$.
+The distribution is roughly symmetric and bell-shaped.
+By age band, Dots is highest for lifters in their twenties to thirties and lower for the youngest and oldest bands, which is tested in Question 1.
 
 \subsection*{Squat share (\texttt{SquatShare})}
 \begin{figure}[H]
@@ -103,7 +197,10 @@ This project uses data from the OpenPowerlifting project,
 	\includegraphics[width=0.8\textwidth]{p1_squatshare.png}
 	\caption{Histogram of the squat's share of the total, and the share by equipment class, $n = 5{,}000$.}
 \end{figure}
-% TODO
+The squat share is the best squat divided by the total, so it describes how a lifter's total is divided up.
+The mean is $0.360$ (SD $0.031$), the median is $0.361$, and the range is $0.091$ to $0.542$.
+The histogram is bell-shaped, with a tail of lower values.
+The share is slightly higher at each step from Raw to Multi-ply, but the boxes have a lot of overlap.
 
 \subsection*{Bench share (\texttt{BenchShare})}
 \begin{figure}[H]
@@ -111,7 +208,11 @@ This project uses data from the OpenPowerlifting project,
 	\includegraphics[width=0.8\textwidth]{p1_benchshare.png}
 	\caption{Histogram of the bench's share of the total, and the share by equipment class, $n = 5{,}000$.}
 \end{figure}
-% TODO
+The bench share is the best bench press divided by the total.
+The mean is $0.228$ (SD $0.034$), the median is $0.227$, and the range is $0.100$ to $0.592$.
+The histogram is bell-shaped with a tail of high values.
+As with the squat share, the median rises from Raw to Multi-ply, with heavy overlap.
+Supportive gear also helps the bench press, so this share could carry extra information about equipment, which is explored in Question 3.
 
 % ---------------------------------------------------------------------------
 \section{Research Question 1: Strength Across Age Bands}\label{sec:q1}
