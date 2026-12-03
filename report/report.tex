@@ -27,16 +27,42 @@
 
 % ---------------------------------------------------------------------------
 \section*{Summary}
-% TODO
+I analyze competition results from the OpenPowerlifting database, using a random sample of $5{,}000$ lifters from an analysis population of $456{,}030$, with one result per lifter.
+I answer three questions with three different methods.
+
+\textbf{Age and Strength (ANOVA).}
+Strength relative to bodyweight, when measured with the Dots score, differs across age bands ($F(6, 4993) = 95.95$, $p < 0.001$).
+It's highest in the 20--24 band (mean $366.12$) and is not significantly different in the 25--29 and 30--39 bands, forming a plateau.
+It is lowest in the 60--79 band ($270.75$), which is about $95$ Dots below the 20--24 band.
+
+\textbf{Predicting the total (regression).}
+Bodyweight, age, sex, and equipment together can explain $63.7\%$ of the variation in total lifted.
+At the same bodyweight, men lift about $175$ kg more than women do.
+Single-ply and Multi-ply suits add about $40$ kg and $117$ kg respectively, and knee wraps don't make a significant difference.
+In a log-log model, the scaling exponent for bodyweight is $0.613$ (95\% interval $[0.585, 0.642]$), which is below the $2/3$ that would be expected from geometric scaling with cross-sectional muscle area.
+
+\textbf{Identifying equipment (logistic regression).}
+The squat and bench shares of the total are significant predictors of whether a lifter used Single-ply or no suit.
+However, the model is only slightly better than if you were to always guess Raw.
+At the default cutoff it's correct for $83.4\%$ of lifters, compared to $81.4\%$ for the always-Raw rule, and only successfully finds $17.4\%$ of Single-ply lifters.
 
 % ---------------------------------------------------------------------------
 \section*{Introduction}
-% TODO
+Powerlifting is a strength sport with three lifts: the squat, the bench press, and the deadlift.
+A lifter's total is calculated by taking the sum of their best successful attempt at each lift, and is measured in kilograms.
+Lifters compete in classes by sex, age, bodyweight, and equipment, where equipment can range from none (Raw) to multi-layer supportive suits.
+
+The data comes from the OpenPowerlifting project, a public database of competition results.
+Each row of the source file is one lifter's result at one met.
+This report explores the data and then answers three research questions about age, bodyweight, sex, and equipment.
 
 This project uses data from the OpenPowerlifting project,
 \url{https://www.openpowerlifting.org}. You may download a copy of the data at \url{https://gitlab.com/openpowerlifting/opl-data}.
 
-% TODO
+Section~\ref{sec:data} describes the data and the sample.
+Section~\ref{sec:explore} explores eight variables.
+Sections~\ref{sec:q1}, \ref{sec:q2}, and~\ref{sec:q3} answer the three research questions.
+Section~\ref{sec:limits} discusses limitations, and the report ends with a conclusion.
 
 % ---------------------------------------------------------------------------
 \section{The Data}\label{sec:data}
@@ -570,10 +596,44 @@ However, statistical significance doesn't always translate into practical useful
 
 % ---------------------------------------------------------------------------
 \section{Limitations}\label{sec:limits}
-% TODO
+\textbf{Identifying lifters by name.}
+I used the same column to find results from the same lifter, which assumts that a name identifies one lifter.
+I didn't check how reliable it is.
+Two different lifters with the sanme name would be treated as one lifter, and one lifter listed under two different spellings would be treated as two people.
+
+\textbf{Choosing one result per lifter.}
+I kept each lifter's most recent meet data.
+If a lifter had two results on the same date, the code keeps the one with the higher total.
+This slightly favors higher totals, but only for lifters with several meets on one date.
+
+\textbf{Who is in the data.}
+The data covers lifters in federations that report to OpenPowerlifting.
+The results describe this group and don't extend to the general population, or to all powerlifters.
+The data is also a single snapshot.
+
+\textbf{Age comparisons.}
+Question 1 compares different lifters at different ages and doesn't follow the same lifters over time.
+The pattern across age bands could partly reflect who keeps competing at each age.
+I also used Dots, which is a formula, as the measure.
+The relative-strength check gave the same overall conclusion but not the same shape, as it didn't have a plateau, and I didn't continue to investigate why.
+
+\textbf{Regression assumptions.}
+In Question 2, the raw model's spread grows with the fitted value.
+The log-log model fixes this but has a heavier lower tail.
+Bodyweight is clustered by weight class, and a straight-line age term can't capture the curved age pattern from Question 1.
+The Multi-ply group only has $90$ lifters, so its estimate is less certain.
+
+\textbf{Classification.}
+In Question 3, the relationship between the squat share and equipment is curved and not a straight line in the logit.
+The squat and bench shares are also related to each other by construction ($r = -0.38$).
+I only compared Raw and Single-ply lifters, so the results can't be applied to Wraps or Multi-ply.
 
 % ---------------------------------------------------------------------------
 \section{Conclusion}
-% TODO
+Strength relative to bodyweight increases throughout the teens, then stays high in the early twenties through the thirties, and declines afterwards.
+Total lifted depends strongly on bodyweight and sex, and supportive suits also add to the total, but knee wraps do not.
+Total grows more slowly with bodyweight than what would be predicted by a simple geometric scaling.
+Lift proportions carry some information about equipment, but it isn't strong enough to reliably identify equipped lifters solely using that data.
+In this case, the result was statistically significant, but it wasn't applicable practically, which is one of the most important lessons I've taken away from this project.
 
 \end{document}
