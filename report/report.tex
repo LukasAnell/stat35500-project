@@ -56,12 +56,12 @@ I also only included people aged between 15 and 79, to remove sparse tails.
 A lifter who competes often appears many times in the file.
 After applying the filters, a lifter appears an average of 3.4 times, with one lifter appearing 148 times.
 Results from the same lifter aren't independent, which every method I use assumes.
-Because of this, I only kept the most recent result from each lifter, and I didn't choose each lifter's best total, beacuse that would favor high totals.
+Because of this, I only kept the most recent result from each lifter, and I didn't choose each lifter's best total, because that would favor high totals.
 This left me with an analysis population of $456{,}030$ lifters.
 
 The analysis uses a random sample of $5{,}000$ of these lifters, drawn with the seed 355.
 The source file is republished every day, so downloading it again would result in different data and different numbers.
-To keep the reuslts reproducible, I drew the sample once, saved it, and the following analysis only reads from that file.
+To keep the results reproducible, I drew the sample once, saved it, and the following analysis only reads from that file.
 I also saved summary figures for the full population so I can compare the sample to it.
 
 \subsection*{Sample versus population}
@@ -106,7 +106,7 @@ The share of each equipment class and of each sex falls within about $0.3$ perce
 \end{table}
 
 The sample is representative of the analysis population.
-Conclusions drawn from it are apply to the population of one-result-per-lifter, rather than all powerlifters or all results.
+Conclusions drawn from it apply to the population of one-result-per-lifter, rather than all powerlifters or all results.
 
 % ---------------------------------------------------------------------------
 \section{Exploring the Variables}\label{sec:explore}
@@ -135,7 +135,7 @@ Bodyweight is the weight at weigh-in, measured in kilograms.
 The mean is $83.84$ kg (SD $20.62$), the median is $81.7$ kg, and the range is $37.9$ to $192.7$ kg.
 The distribution is right-skewed.
 The histogram is spiky, and the scatterplot shows some vertical bands.
-The most likely reason for that is that lifters compete in weight classes and cluster just under the class limits, so bodyweight isn't going to be perfectly uniform.
+The most likely reason for that is that lifters compete in weight classes and cluster just under the class limits, so bodyweight isn't perfectly smooth.
 Total appears to rise with bodyweight (correlation $0.634$), and the scatter widens as bodyweight grows.
 
 \subsection*{Age (\texttt{Age} and \texttt{AgeBand})}
@@ -148,7 +148,7 @@ The mean age is $27.81$ years (SD $10.68$), the median is $25$, and the range is
 The distribution is strongly skewed to the right, as most lifters are in their late teens and twenties, but has a long tail of older lifters.
 
 For Question 1 I group ages into seven bands (15--19, 20--24, 25--29, 30--39, 40--49, 50--59, and 60--79).
-The bands are narrower for younger lifters and wider for older ones, as there are less people competing.
+The bands are narrower for younger lifters and wider for older ones, as fewer people compete at older ages.
 They contain $1{,}035$, $1{,}341$, $922$, $1{,}025$, $407$, $172$, and $98$ lifters respectively.
 The older bands are smaller, which matters for the comparisons in Question 1.
 
@@ -170,7 +170,7 @@ This is the largest single difference in the data, and it will come up in Questi
 	\includegraphics[width=0.8\textwidth]{p1_equipment.png}
 	\caption{Number of lifters in each equipment class, and Dots by equipment class, $n = 5{,}000$.}
 \end{figure}
-Equipment is the glass of supportive gear used by a lifter.
+Equipment is the class of supportive gear used by a lifter.
 Raw lifters use no supportive suit.
 Wraps lifters use knee wraps.
 Single-ply and Multi-ply lifters wear a suit with one or several layers of fabric.
