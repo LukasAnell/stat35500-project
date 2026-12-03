@@ -204,10 +204,23 @@ I didn't test that explanation, so the plateau description rests on Dots.
 \section{Research Question 2: Predicting Total Lifted}\label{sec:q2}
 
 \subsection*{The Question}
-% TODO
+How do bodyweight, age, sex, and equipment together predict the total a lifter achieves?
+Weight classes exist because heavier people can lift more, and I think exploring how weight is related is interesting.
+If strength grew in proportion to bodyweight, doubling bodyweight would simply double the total.
+So I wanted to see how close the data comes to that idea, and what age, sex, and equipment change in the result.
+
+In my analysis, the response is the total mass lifted in kilograms, with squat, bench, and deadlift added together.
+The predictors are bodyweight (kg), age (years), sex, and equipment class (Raw, Wraps, Single-ply, Multi-ply).
 
 \subsection*{Method and Why It Fits}
-% TODO
+I build the model in several steps, starting with a simple linear regresion of total bodyweight.
+Second, a multiple regression that adds age, sex, and equipment.
+Next, a test of whether bodyweight has a different slope between men and women (bodyweight by sex).
+Lastly, a log-log version that models the logarithm of the total on the logarithm of bodyweight.
+
+Regression fits this dataset because the response is continuous and the predictors are either continuous or categorical variables.
+By building the model in steps, we can see what each additional piece contributes.
+The log-log version matters because its bodyweight coefficient is a scaling exponent, so it shows us how many percent the total changes for one percent change in bodyweight.
 
 \subsection*{Checking the Assumptions}
 \begin{figure}[H]
@@ -220,7 +233,28 @@ I didn't test that explanation, so the plateau description rests on Dots.
 	\includegraphics[width=0.7\textwidth]{q2_diag_log.png}
 	\caption{Diagnostic plots for the log-log model.}
 \end{figure}
-% TODO
+\textbf{Independence.}
+Each lifter appears once in the data, which means the observations are independent.
+
+\textbf{Multicollinearity.}
+The correlation between bodyweight and age is only $0.14$, so using both of them isn't an issue.
+
+\textbf{Constant variance.}
+In the multiple regression, the spread of the residuals increases with the fitted value (first figure, scale-location plot).
+The fitted values also form two clusters, which correspond with women and men.
+Taking the logarithm removes the changing spread (second figure).
+In the log-log model, the scale-location line is flat.
+
+\textbf{Normality of residuals.}
+For the multiple regression, the Q-Q plot is close to a straight line.
+For the log-log model, the lower tail is heavier than the upper tail, which means that a few lifters have much lower totals than the model would predict.
+The upper tail, on the other hand, is very close to the predicted line.
+So, the log-log model fixes the changing spread, but has a heavier lower tail as a consequence.
+Just looking at the plots, I couldn't tell how much, if at all, that matters.
+
+\textbf{Influential points.}
+The largest Cook's distance is $0.023$ for the multiple regression and $0.016$ for the log-log model.
+Both of the distances are very far below 1, so no single lifter in the dataset has a large effect on either fit.
 
 \subsection*{Results}
 \begin{figure}[H]
@@ -228,13 +262,82 @@ I didn't test that explanation, so the plateau description rests on Dots.
 	\includegraphics[width=0.5\textwidth]{q2_slr.png}
 	\caption{Simple linear regression of total on bodyweight.}
 \end{figure}
-% TODO
+\textbf{Simple regression.}
+Just basing total on bodyweight alone gives a slope of $4.9032$ kg of total per kg of bodyweight (SE $0.0847$), with an intercept of $65.5410$, and $R^2 = 0.401$.
+The correlation between total and bodyweight is $0.634$.
+The range of the residuals is $-534.77$ to $424.10$ kg, so the line can miss by hundreds of kilograms for some lifters.
+
+\textbf{Multiple regression.}
+By adding age, sex, and equipment, $R^2$ increases to $0.637$ (adjusted $0.636$), with a residual standard error of $96.25$ kg.
+The reference levels are female and Raw.
+
+\begin{table}[H]
+	\centering
+	\begin{tabular}{lrrr}
+		\toprule
+		Term            & Estimate  & SE      & $p$       \\
+		\midrule
+		Intercept       & 82.0820   & 6.4507  & $< 0.001$ \\
+		Bodyweight (kg) & 3.2584    & 0.0752  & $< 0.001$ \\
+		Age (years)     & $-0.3935$ & 0.1310  & 0.003     \\
+		Male            & 175.1125  & 3.3601  & $< 0.001$ \\
+		Wraps           & 5.6663    & 4.1550  & 0.173     \\
+		Single-ply      & 40.4316   & 3.8104  & $< 0.001$ \\
+		Multi-ply       & 116.5751  & 10.3219 & $< 0.001$ \\
+		\bottomrule
+	\end{tabular}
+	\caption{Multiple regression of total lifted (kg) (\texttt{notebooks/analysis.ipynb}).}
+\end{table}
+
+\textbf{Interaction.}
+Adding a bodyweight by sex interaction can greatly improve the fit ($F(1, 4992) = 148.07$, $p < 0.001$).
+The slope of the total on bodyweight is $1.791$ kg per kg for women, and $3.788$ kg per kg for men ($1.791 + 1.997$), if age and equipment are fixed.
+
+\textbf{Log-log model.}
+In the log-log model, the coefficient on log bodyweight is $0.6134$ (SE $0.0144$), with a 95\% confidence interval of $[0.5852, 0.6416]$.
+This model has $R^2 = 0.667$ (adjusted $0.667$) on the log scale.
+If we exponentiate the other coefficients, men total about $53\%$ more than women, Single-ply lifters about $7\%$ more than Raw lifters, and Multi-ply lifters total about $22\%$ more.
+With $p = 0.503$, the the effect Wraps has on the conclusion doesn't seem to be significant.
 
 \subsection*{Interpretation}
-% TOOD
+\textbf{Bodyweight and sex.}
+With sex included in simple regression, the bodyweight slope decreases from $4.90$ to $3.26$, and $R^2$ rises from $0.401$ to $0.637$.
+Sex was most likely ignored because men are both heavier and stronger, so bodyweight alone might appear to account for part of the sex difference.
+However, at the same bodyweight, age, and equipment, men total about $175$ kg more than women.
+This shows that bodyweight doesn't have the same effect on both sexes.
+In this sample, an extra kilogram of bodyweight corresponds with about twice the gain in total for men over women.
+
+\textbf{Equipment.}
+Having wraps isn't distinguishable from Raw once the other variables are fixed ($p = 0.173$).
+Singly-ply suits add about $40$ kg, while Multi-ply suits add about $117$ kg.
+Knee wraps also help a lot less than a suit does.
+However, the Multi-ply group only has 90 lifters, so I'm less certain about its estimate.
+
+\textbf{Age.}
+A one year increase in age goes with about $0.39$ kg less total, which is small but significant, with $p - 0.003$.
+In Question 1, I showed that the age pattern isn't a straight line, so a single linear age term can only capture a rough trend in the data.
+
+\textbf{Scaling.}
+An exponent of 1 would mean total grows directly in proportion to bodyweight.
+If strength was proportional to muscle cross-section, which grows with the square of body length while mass grows with the cube, the exponent would be $2/3 \approx 0.667$.
+The estimate is $0.613$, and its confidence interval only goes up to $0.642$, so it excludes $2/3$.
+This means that total grows slower with bodyweight than the $2/3$ figure predicts.
+Heavier lifters do lift more, but it doesn't grow in proportion to their weight.
+
+\textbf{Which model.}
+The $R^2$ values of the multiple regresion ($0.637$) and the log-log model ($0.667$) are on different scales, comparing them directly doesn't work.
+I prefer the log-log model for the scaling result because it fixes the changing spread, but I use the multiple regression model for results in kilograms because they're easier to interpret.
 
 \subsection*{Post-hoc Analysis}
-% TODO
+As a prediction, I take a sample 25-year-old male lifter that doesn't use supportive equipment who weight 90 kg.
+The multiple regression predicts a total of $540.61$ kg.
+
+A 95\% confidence interval for the average total of all lifters with this profile ranges $[536.87, 544.35]$ kg.
+A 95\% prediction interval for the total of one new lifter with this profile is $[351.88, 729.35]$ kg.
+
+The prediction interval is much wider because it includes the differences between individual lifters in addition to the uncertainty level in the average.
+The confidence interval decreases with more data, while the prediction interval can't shrink below the spread between lifters.
+The prediction interval assumes that there's a constant spread, which isn't present in the raw model, so I treat its width as an approximation.
 
 % ---------------------------------------------------------------------------
 \section{Research Question 3: Identifying Supportive Equipment}\label{sec:q3}
